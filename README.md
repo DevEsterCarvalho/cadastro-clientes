@@ -17,3 +17,18 @@
 - O desafio menciona um campo de feedback no relatório mensal, porém não especifica persistência ou histórico, para o MVP, eu tratei o feedback de forma simples, dentro da tabela de demanda e utilizando apenas para exibição nno relatório.
 
 ![MER](.\docs\mer.drawio.png)
+
+## Etapa 2 — Front-end
+
+O front-end do sistema está sendo desenvolvido utilizando Vue 3 (Composition API) com o framework Quasar, conforme solicitado no desafio.
+
+A organização do projeto foi pensada de forma modular, separando páginas, componentes e serviços, com foco em facilitar manutenção e entendimento do código.
+
+Para o cadastro de clientes, foi criado um componente de formulário reutilizável, separado da página principal.
+
+### A implementação segue a ordem:
+
+- Cadastro de clientes
+- Cadastro de demandas
+- Kanban
+- Relatório mensal
