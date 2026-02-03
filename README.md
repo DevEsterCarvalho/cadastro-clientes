@@ -24,11 +24,49 @@ O front-end do sistema está sendo desenvolvido utilizando Vue 3 (Composition AP
 
 A organização do projeto foi pensada de forma modular, separando páginas, componentes e serviços, com foco em facilitar manutenção e entendimento do código.
 
-Para o cadastro de clientes, foi criado um componente de formulário reutilizável, separado da página principal.
-
 ### A implementação segue a ordem:
 
 - Cadastro de clientes
 - Cadastro de demandas
 - Kanban
 - Relatório mensal
+
+Para o cadastro de clientes, foi criado um componente de formulário reutilizável, separado da página principal.
+
+Para o cadastro de demandas foi desenvolvido seguindo os requisitos mínimos definidos no desafio, mantendo consistência visual e de comportamento com a tela de cadastro de clientes.
+
+- O campo de anexos/mídias aceita links em formato de texto
+- A demanda é criada inicialmente com status definido pelo usuário (ex: Backlog)
+- A data de cadastro é sempre controlada pelo backend
+
+### Campo `data_cadastro`
+
+O campo **data_cadastro** na criação de uma demanda é um atributo obrigatório do desafio, porém **não é preenchido manualmente pelo usuário**.
+
+A data é:
+
+- Gerada automaticamente no **backend** no momento da criação da demanda
+- Persistida no banco de dados
+- Retornada para o frontend após o cadastro
+
+Essa decisão foi tomada para:
+
+- Garantir confiabilidade dos dados
+- Evitar manipulação manual de datas pelo usuário
+- Seguir boas práticas de responsabilidade do backend
+
+---
+
+### Padrão visual e experiência do usuário
+
+O layout da tela de cadastro de demandas segue o **mesmo padrão visual** adotado na tela de cadastro de clientes, mantendo:
+
+- A mesma paleta de cores
+- Estrutura de formulário semelhante
+- Componentes reutilizáveis
+- Experiência uniforme de navegação
+
+Essa padronização foi adotada para:
+
+- Melhorar a usabilidade
+- Facilitar a manutenção do código
