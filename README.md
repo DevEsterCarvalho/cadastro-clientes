@@ -90,3 +90,27 @@ Essa padronização foi adotada para:
 
 Cada demanda é exibida em uma coluna correspondente ao seu status atual e a
 mudança de status é feita através de um seletor (select).
+
+### Relatório Mensal por Cliente
+
+Tela dedicada à visualização de demandas por cliente e mês.
+
+Informações exibidas conforme solicitado:
+
+- Demandas do cliente no mês selecionado
+
+- Status de cada demanda
+
+- ndicação se foi cobrada
+
+- Tempo estimado
+
+- Tempo gasto
+
+- Campo de feedback (texto)
+
+### Filtro por mês:
+
+Utilizei um campo de data padrão do Quasar, considerando apenas mês e ano no processamento, mantendo compatibilidade com o backend e simplicidade no MVP.
+
+O relatório utiliza filtros com computed, atualizando automaticamente conforme cliente e mês selecionados.
