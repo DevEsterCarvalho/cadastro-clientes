@@ -1,4 +1,11 @@
-# Este projeto é um desafio de cadastro de clientes.
+# Este projeto é um desafio de cadastro de clientes e de demandas.
+
+## O foco do MVP é permitir:
+
+- Cadastro de clientes
+- Cadastro de demandas vinculadas a clientes
+- Visualização e movimentação das demandas em um quadro Kanban
+- Relatório mensal de demandas por cliente
 
 ## Stacks
 
@@ -70,3 +77,16 @@ Essa padronização foi adotada para:
 
 - Melhorar a usabilidade
 - Facilitar a manutenção do código
+
+### O Kanban de demandas é responsável por exibir as demandas organizadas por status, conforme os estágios definidos no desafio:
+
+- Backlog
+- Autorização
+- Fila
+- Em desenvolvimento
+- Teste
+- Deploy
+- Concluído
+
+Cada demanda é exibida em uma coluna correspondente ao seu status atual e a
+mudança de status é feita através de um seletor (select).

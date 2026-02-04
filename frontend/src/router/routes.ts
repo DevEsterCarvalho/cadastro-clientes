@@ -1,5 +1,7 @@
 import type { RouteRecordRaw } from 'vue-router';
 import ClientsPage from '../pages/ClientsPage.vue';
+import DemandsPage from '../pages/DemandsPage.vue';
+import KanbanPage from '../pages/KanbanPage.vue';
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -7,6 +9,8 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', component: () => import('pages/IndexPage.vue') },
       { path: '/clients', component: ClientsPage },
+      { path: '/demands', component: DemandsPage },
+      { path: '/kanban', component: KanbanPage },
     ],
   },
 
