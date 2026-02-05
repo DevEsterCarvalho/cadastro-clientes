@@ -29,3 +29,7 @@ export const updateDemand = (id: number, data: Partial<Demand>) => {
 export const updateDemandStatus = (id: number, status: DemandStatus) => {
   return api.patch<Demand>(`/demands/${id}/status`, { status });
 };
+
+export const deleteDemandById = (id: number) => {
+  return api.delete<void>(`/demands/${id}`);
+};

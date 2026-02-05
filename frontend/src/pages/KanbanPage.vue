@@ -14,17 +14,19 @@
           <q-card-section class="q-gutter-sm">
             <q-card v-for="demand in demandsByStatus(status)" :key="demand.id" class="shadow-1">
               <q-card-section>
-                <div class="text-subtitle2">{{ demand.titulo }}</div>
-                <div class="text-caption text-grey">Cliente: {{ demand.clienteNome }}</div>
+                <div class="text-subtitle2">{{ demand.title }}</div>
+                <div class="text-caption text-grey">
+                  Cliente: {{ getClientName(demand.client_id) }}
+                </div>
 
                 <div class="row items-center q-mt-sm">
                   <q-chip dense color="secondary" text-color="white">
-                    {{ demand.prioridade }}
+                    {{ demand.priority }}
                   </q-chip>
 
                   <q-space />
 
-                  <q-icon v-if="demand.cobradaDoCliente" name="attach_money" color="green" />
+                  <q-icon v-if="demand.charged" name="attach_money" color="green" />
                 </div>
                 <!-- select com status -->
                 <q-select
@@ -53,20 +55,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import type { Demand, DemandStatus } from '../types/Demand.ts';
+import { getDemands, updateDemandStatus } from '../services/demands.service';
+import { Notify } from 'quasar';
+import { getClients } from '../services/clients.service';
+import type { Client } from '../types/Client';
 
-interface Demand {
-  id: number;
-  titulo: string;
-  clienteNome: string;
-  prioridade: string;
-  status: string;
-  cobradaDoCliente: boolean;
-  tempoEstimado: number;
-  tempoGasto: number;
-}
-
-const statuses = [
+const statuses: DemandStatus[] = [
   'Backlog',
   'Autorização',
   'Fila',
@@ -76,35 +72,56 @@ const statuses = [
   'Concluído',
 ];
 
-//mock de clientes para teste de layout
-const demands = ref<Demand[]>([
-  {
-    id: 1,
-    titulo: 'Integração API Pagamentos',
-    clienteNome: 'Empresa X',
-    prioridade: 'Alta',
-    status: 'Backlog',
-    cobradaDoCliente: true,
-    tempoEstimado: 8,
-    tempoGasto: 0,
-  },
-  {
-    id: 2,
-    titulo: 'Ajuste layout mobile',
-    clienteNome: 'Empresa Y',
-    prioridade: 'Média',
-    status: 'Em desenvolvimento',
-    cobradaDoCliente: false,
-    tempoEstimado: 4,
-    tempoGasto: 2,
-  },
-]);
+const clients = ref<Client[]>([]);
+const demands = ref<Demand[]>([]);
+const loading = ref(false);
+
+const fetchDemands = async () => {
+  try {
+    loading.value = true;
+    const { data } = await getDemands();
+    demands.value = data;
+  } catch {
+    Notify.create({
+      type: 'negative',
+      message: 'Erro ao carregar demandas',
+    });
+  } finally {
+    loading.value = false;
+  }
+};
 
 const demandsByStatus = (status: string) => demands.value.filter((d) => d.status === status);
 
-const updateStatus = (demand: Demand) => {
-  console.log('Atualizar status no backend:', demand);
+const updateStatus = async (demand: Demand) => {
+  try {
+    await updateDemandStatus(demand.id, demand.status);
+    Notify.create({
+      type: 'positive',
+      message: 'Status atualizado',
+    });
+  } catch {
+    Notify.create({
+      type: 'negative',
+      message: 'Erro ao atualizar status',
+    });
+  }
 };
+
+const fetchClients = async () => {
+  const response = await getClients();
+  clients.value = response.data;
+};
+
+const getClientName = (clientId: number) => {
+  return clients.value.find((c) => c.id === clientId)?.name || '—';
+};
+
+onMounted(async () => {
+  await Promise.all([fetchDemands(), fetchClients()]);
+});
+
+onMounted(fetchDemands);
 </script>
 
 <style scoped>

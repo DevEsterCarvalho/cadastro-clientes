@@ -19,7 +19,11 @@
       v-model="form.prioridade"
       label="Prioridade"
       outlined
-      :options="['Baixa', 'Média', 'Alta']"
+      :options="[
+        { label: 'Alta', value: 'alta' },
+        { label: 'Média', value: 'media' },
+        { label: 'Baixa', value: 'baixa' },
+      ]"
     />
     <q-input v-model="form.setor" label="Setor" outlined />
 
@@ -55,7 +59,7 @@
     <!-- status -->
     <q-select v-model="form.status" label="Status" outlined :options="statusOptions" />
 
-    <!-- Ação -->
+    <!--ação de salvar -->
     <div class="row justify-end">
       <q-btn label="Salvar" type="submit" color="primary" />
     </div>
@@ -63,42 +67,24 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
+import type { DemandFormData } from '../../types/demand-form';
 
-type KanbanStatus =
-  | 'Backlog'
-  | 'Autorização'
-  | 'Fila'
-  | 'Em desenvolvimento'
-  | 'Teste'
-  | 'Deploy'
-  | 'Concluído';
-
-export interface DemandFormData {
-  clienteId: number;
-  titulo: string;
-  prioridade: 'Baixa' | 'Média' | 'Alta';
-  setor: string;
-  responsavel: string;
-  quemDeveTestar: string;
-  descricaoDetalhada: string;
-  anexos: string;
-  cobradaDoCliente: boolean;
-  tempoEstimado: number;
-  tempoGasto: number;
-  status: KanbanStatus;
-  flagRetornou: boolean;
+interface Client {
+  id: number;
+  name: string;
 }
 
-defineProps<{
-  clients: { id: number; name: string }[];
+const props = defineProps<{
+  clients: Client[];
+  initialData?: DemandFormData | null;
 }>();
 
 const emit = defineEmits<{
-  (e: 'submit', payload: DemandFormData): void;
+  (e: 'submit', data: DemandFormData): void;
 }>();
 
-const statusOptions: KanbanStatus[] = [
+const statusOptions = [
   'Backlog',
   'Autorização',
   'Fila',
@@ -111,7 +97,7 @@ const statusOptions: KanbanStatus[] = [
 const form = reactive<DemandFormData>({
   clienteId: 0,
   titulo: '',
-  prioridade: 'Média',
+  prioridade: 'media',
   setor: '',
   responsavel: '',
   quemDeveTestar: '',
@@ -123,6 +109,16 @@ const form = reactive<DemandFormData>({
   status: 'Backlog',
   flagRetornou: false,
 });
+
+watch(
+  () => props.initialData,
+  (data) => {
+    if (data) {
+      Object.assign(form, data);
+    }
+  },
+  { immediate: true },
+);
 
 const handleSubmit = () => {
   emit('submit', { ...form });

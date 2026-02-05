@@ -13,3 +13,5 @@ export const createClient = (data: Pick<Client, 'name' | 'email'>) => {
 export const updateClient = (id: number, data: Partial<Pick<Client, 'name' | 'email'>>) => {
   return api.put<Client>(`/clients/${id}`, data);
 };
+
+export const deleteClientById = (id: number) => api.delete(`/clients/${id}`);

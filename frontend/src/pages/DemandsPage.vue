@@ -10,11 +10,15 @@
     <q-dialog v-model="showForm">
       <q-card style="min-width: 600px; max-width: 90vw">
         <q-card-section>
-          <div class="text-h6">Nova Demanda</div>
+          <div class="text-h6">{{ isEditing ? 'Editar Demanda' : 'Nova Demanda' }}</div>
         </q-card-section>
 
         <q-card-section>
-          <DemandForm :clients="clients" @submit="handleCreateDemand" />
+          <DemandForm
+            :clients="clients"
+            :initialData="selectedDemandData"
+            @submit="handleSubmitDemand"
+          />
         </q-card-section>
 
         <q-card-actions align="right">
@@ -35,12 +39,12 @@
         <div class="row justify-between items-start">
           <!-- Info -->
           <div>
-            <div class="text-h6">{{ demand.titulo }}</div>
+            <div class="text-h6">{{ demand.title }}</div>
 
-            <div class="text-caption">Cliente: {{ getClientName(demand.clienteId) }}</div>
+            <div class="text-caption">Cliente: {{ getClientName(demand.client_id) }}</div>
 
             <div class="text-caption">
-              Prioridade: {{ demand.prioridade }} | Setor: {{ demand.setor }}
+              Prioridade: {{ demand.priority }} | Setor: {{ demand.sector }}
             </div>
 
             <div class="text-caption">
@@ -48,12 +52,12 @@
             </div>
 
             <div class="text-caption q-mt-xs">
-              Tempo: {{ demand.tempoEstimado }}h / {{ demand.tempoGasto }}h
+              Tempo: {{ demand.estimated_time }}h / {{ demand.spent_time }}h
             </div>
 
             <div class="row q-gutter-sm q-mt-sm">
-              <q-badge v-if="demand.cobradaDoCliente" color="positive"> Cobrada </q-badge>
-              <q-badge v-if="demand.flagRetornou" color="warning"> Retornou </q-badge>
+              <q-badge v-if="demand.charged" color="positive"> Cobrada </q-badge>
+              <q-badge v-if="demand.returned" color="warning"> Retornou </q-badge>
             </div>
           </div>
 
@@ -69,38 +73,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import DemandForm from '../components/demands/DemandForm.vue';
-
-type KanbanStatus =
-  | 'Backlog'
-  | 'Autorização'
-  | 'Fila'
-  | 'Em desenvolvimento'
-  | 'Teste'
-  | 'Deploy'
-  | 'Concluído';
-
-interface DemandFormData {
-  clienteId: number;
-  titulo: string;
-  prioridade: 'Baixa' | 'Média' | 'Alta';
-  setor: string;
-  responsavel: string;
-  quemDeveTestar: string;
-  descricaoDetalhada: string;
-  anexos: string;
-  cobradaDoCliente: boolean;
-  tempoEstimado: number;
-  tempoGasto: number;
-  status: KanbanStatus;
-  flagRetornou: boolean;
-}
-
-interface Demand extends DemandFormData {
-  id: number;
-  dataCadastro: string;
-}
+import type { Demand } from '../types/Demand';
+import type { DemandFormData } from '../types/demand-form';
+import {
+  createDemand,
+  getDemands,
+  updateDemand,
+  deleteDemandById,
+} from '../services/demands.service';
+import { getClients } from '../services/clients.service';
 
 interface Client {
   id: number;
@@ -108,31 +91,78 @@ interface Client {
 }
 
 const showForm = ref(false);
-
-//mock de clientes para teste de layout igual ao clientsPage
-// mock de clientes (depois vem do backend)
-const clients = ref<Client[]>([
-  { id: 1, name: 'Cliente A' },
-  { id: 2, name: 'Cliente B' },
-]);
+const isEditing = ref(false);
+const selectedDemandId = ref<number | null>(null);
+const selectedDemandData = ref<DemandFormData | null>(null);
 
 const demands = ref<Demand[]>([]);
+const clients = ref<Client[]>([]);
 
-const handleCreateDemand = (data: DemandFormData) => {
-  demands.value.push({
-    id: Date.now(),
-    dataCadastro: new Date().toISOString(),
-    ...data,
-  });
-  showForm.value = false;
+onMounted(async () => {
+  const [demandsResponse, clientsResponse] = await Promise.all([getDemands(), getClients()]);
+  demands.value = demandsResponse.data;
+  clients.value = clientsResponse.data;
+});
+
+const handleSubmitDemand = async (data: DemandFormData) => {
+  const payload = {
+    client_id: data.clienteId,
+    title: data.titulo,
+    priority: data.prioridade,
+    sector: data.setor,
+    responsible: data.responsavel,
+    tester: data.quemDeveTestar,
+    detailed_description: data.descricaoDetalhada,
+    estimated_time: data.tempoEstimado,
+  };
+
+  if (isEditing.value && selectedDemandId.value) {
+    const response = await updateDemand(selectedDemandId.value, payload);
+
+    const index = demands.value.findIndex((d) => d.id === selectedDemandId.value);
+    if (index !== -1) {
+      demands.value[index] = response.data;
+    }
+  } else {
+    const response = await createDemand(payload);
+    demands.value.push(response.data);
+  }
+
+  resetState();
 };
 
-const deleteDemand = (id: number) => {
+const deleteDemand = async (id: number) => {
+  await deleteDemandById(id);
   demands.value = demands.value.filter((d) => d.id !== id);
 };
 
 const editDemand = (demand: Demand) => {
-  console.log('Editar demanda:', demand);
+  isEditing.value = true;
+  selectedDemandId.value = demand.id;
+
+  selectedDemandData.value = {
+    clienteId: demand.client_id,
+    titulo: demand.title,
+    prioridade: demand.priority,
+    setor: demand.sector,
+    responsavel: demand.responsible,
+    quemDeveTestar: demand.tester,
+    descricaoDetalhada: demand.detailed_description,
+    anexos: demand.attachments ?? '',
+    cobradaDoCliente: demand.charged,
+    tempoEstimado: demand.estimated_time,
+    tempoGasto: demand.spent_time,
+    status: demand.status,
+    flagRetornou: demand.returned,
+  };
+  showForm.value = true;
+};
+
+const resetState = () => {
+  showForm.value = false;
+  isEditing.value = false;
+  selectedDemandId.value = null;
+  selectedDemandData.value = null;
 };
 
 const getClientName = (clientId: number) => {

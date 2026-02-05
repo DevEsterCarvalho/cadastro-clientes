@@ -30,20 +30,16 @@
 </template>
 
 <script setup lang="ts">
-import { reactive } from 'vue';
+import { reactive, watch } from 'vue';
+import type { ClientFormData } from '../../types/client-form.ts';
 
-export interface ClientFormData {
-  name: string;
-  email: string;
-  whatsapp: string;
-  avisarPorEmail: boolean;
-  avisarPorWhatsapp: boolean;
-  observacao: string;
-}
+const props = defineProps<{
+  initialData?: ClientFormData | null;
+}>();
 
-const emit = defineEmits<(e: 'submit', payload: ClientFormData) => void>();
+const emit = defineEmits<{ (e: 'submit', data: ClientFormData): void }>();
 
-const form = reactive({
+const form = reactive<ClientFormData>({
   name: '',
   email: '',
   whatsapp: '',
@@ -52,6 +48,15 @@ const form = reactive({
   observacao: '',
 });
 
+watch(
+  () => props.initialData,
+  (newData) => {
+    if (newData) {
+      Object.assign(form, newData);
+    }
+  },
+  { immediate: true },
+);
 const handleSubmit = () => {
   emit('submit', { ...form });
 };

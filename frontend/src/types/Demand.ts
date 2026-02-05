@@ -7,11 +7,13 @@ export type DemandStatus =
   | 'Deploy'
   | 'Concluído';
 
+export type DemandPriority = 'baixa' | 'media' | 'alta';
+
 export interface Demand {
   id: number;
   client_id: number;
   title: string;
-  priority: string;
+  priority: DemandPriority;
   sector: string;
   responsible: string;
   tester: string;
@@ -24,4 +26,5 @@ export interface Demand {
   returned: boolean;
   created_at: string;
   updated_at: string;
+  feedback?: string;
 }

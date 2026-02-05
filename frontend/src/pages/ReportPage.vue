@@ -19,20 +19,26 @@
         </div>
 
         <div class="col-12 col-md-2">
-          <q-btn label="Filtrar" color="primary" class="full-width" />
+          <q-btn
+            label="Filtrar"
+            color="primary"
+            class="full-width"
+            :loading="loading"
+            @click="fetchReport"
+          />
         </div>
       </div>
     </q-card>
 
     <!-- relatório -->
-    <q-card v-for="demand in filteredDemands" :key="demand.id" flat bordered class="q-pa-md">
+    <q-card v-for="demand in demands" :key="demand.id" flat bordered class="q-pa-md">
       <div class="row justify-between items-start">
         <div>
-          <div class="text-h6">{{ demand.titulo }}</div>
+          <div class="text-h6">{{ demand.title }}</div>
           <div class="text-caption">Status: {{ demand.status }}</div>
-          <div class="text-caption">Cobrado: {{ demand.cobrada ? 'Sim' : 'Não' }}</div>
-          <div class="text-caption">Tempo estimado: {{ demand.tempoEstimado }}h</div>
-          <div class="text-caption">Tempo gasto: {{ demand.tempoGasto }}h</div>
+          <div class="text-caption">Cobrado: {{ demand.charged ? 'Sim' : 'Não' }}</div>
+          <div class="text-caption">Tempo estimado: {{ demand.estimated_time }}h</div>
+          <div class="text-caption">Tempo gasto: {{ demand.spent_time }}h</div>
         </div>
       </div>
 
@@ -45,77 +51,63 @@
       />
     </q-card>
 
-    <div v-if="filteredDemands.length === 0" class="text-center text-grey q-mt-lg">
+    <div v-if="demands && demands.length === 0" class="text-center text-grey q-mt-lg">
       Nenhuma demanda encontrada para o filtro selecionado.
     </div>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, onMounted } from 'vue';
+import { Notify } from 'quasar';
+import { getMonthlyReport } from '../services/reports.service';
+import { getClients } from '../services/clients.service';
+import type { Demand } from '../types/Demand';
+import type { Client } from '../types/Client';
 
-interface Client {
-  id: number;
-  name: string;
-}
+const clients = ref<Client[]>([]);
+const demands = ref<Demand[]>([]);
+const loading = ref(false);
 
-interface Demand {
-  id: number;
-  clientId: number;
-  titulo: string;
-  status: string;
-  cobrada: boolean;
-  tempoEstimado: number;
-  tempoGasto: number;
-  mes: string;
-  feedback: string;
-}
-
-// mock de clientes (depois vem do backend)
-const clients: Client[] = [
-  { id: 1, name: 'Empresa A' },
-  { id: 2, name: 'Empresa B' },
-];
-
-const clientOptions = clients.map((c) => ({
-  label: c.name,
-  value: c.id,
-}));
-
-// mock de demandas (depois vem do backend)
-const demands = ref<Demand[]>([
-  {
-    id: 1,
-    clientId: 1,
-    titulo: 'Ajuste no relatório',
-    status: 'Concluído',
-    cobrada: true,
-    tempoEstimado: 5,
-    tempoGasto: 6,
-    mes: '2026-02',
-    feedback: '',
-  },
-  {
-    id: 2,
-    clientId: 1,
-    titulo: 'Bug no cadastro',
-    status: 'Em desenvolvimento',
-    cobrada: false,
-    tempoEstimado: 3,
-    tempoGasto: 2,
-    mes: '2026-02',
-    feedback: '',
-  },
-]);
+const clientOptions = ref<{ label: string; value: number }[]>([]);
 
 const selectedClientId = ref<number | null>(null);
 const selectedMonth = ref('');
 
-const filteredDemands = computed(() => {
-  return demands.value.filter(
-    (d) =>
-      (!selectedClientId.value || d.clientId === selectedClientId.value) &&
-      (!selectedMonth.value || d.mes === selectedMonth.value.slice(0, 7)),
-  );
-});
+const fetchClients = async () => {
+  const { data } = await getClients();
+  clients.value = data;
+  clientOptions.value = data.map((c: Client) => ({
+    label: c.name,
+    value: c.id,
+  }));
+};
+
+const fetchReport = async () => {
+  if (!selectedClientId.value || !selectedMonth.value) {
+    Notify.create({
+      type: 'warning',
+      message: 'Selecione cliente e mês',
+    });
+    return;
+  }
+
+  try {
+    loading.value = true;
+    const month = selectedMonth.value.slice(0, 7);
+    const { data } = await getMonthlyReport(selectedClientId.value, month);
+    demands.value = data.map((d: Demand) => ({
+      ...d,
+      feedback: d.feedback || '',
+    }));
+  } catch {
+    Notify.create({
+      type: 'negative',
+      message: 'Erro ao carregar relatório',
+    });
+  } finally {
+    loading.value = false;
+  }
+};
+onMounted(fetchClients);
 </script>
