@@ -114,3 +114,33 @@ Informações exibidas conforme solicitado:
 Utilizei um campo de data padrão do Quasar, considerando apenas mês e ano no processamento, mantendo compatibilidade com o backend e simplicidade no MVP.
 
 O relatório utiliza filtros com computed, atualizando automaticamente conforme cliente e mês selecionados.
+
+## Etapa 3 — Back-end e Banco de dados
+
+Após baixar e configurar o PostGree e o Laravel, iniciei a criação dsa Migrations, seguindo os seguintes passos:
+
+### Passo 1 — Migrations
+
+- clients
+- demands
+
+### Passo 2 — Models
+
+- Client
+- Demand
+
+### Passo 3 — Controllers (API)
+
+- ClientController
+- DemandController
+- ReportController
+
+### Passo 4 — Rotas
+
+- /clients
+- /demands
+- /reports/client/{id}
+
+## Regras:
+
+As demandas possuem relacionamento direto com clientes através de chave estrangeira (client_id), garantindo integridade referencial, ou seja client_id referencia clients.id, se um cliente for deletado, as demandas dele também serão.
